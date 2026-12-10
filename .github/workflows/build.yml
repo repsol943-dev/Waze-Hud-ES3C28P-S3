@@ -3,7 +3,7 @@ name: Build Waze-xADAS HUD ESP32-S3
 on:
   workflow_dispatch:
   push:
-    branches: [ main, master ]
+    branches: [ main, master, ES3C28P-S3 ]
 
 jobs:
   build:
@@ -20,6 +20,7 @@ jobs:
           path: waze-hud
           command: |
             cp sdkconfig.es3c28p.defaults sdkconfig.defaults
+            cp dependencies.es3c28p.lock dependencies.lock
             idf.py set-target esp32s3
             idf.py build
             esptool.py --chip esp32s3 merge_bin -o build/waze_xadas_s3_factory.bin --flash_mode dio --flash_size 16MB 0x0 build/bootloader/bootloader.bin 0x8000 build/partition_table/partition-table.bin 0x10000 build/waze-hud.bin
