@@ -19,11 +19,12 @@ jobs:
           target: esp32s3
           path: waze-hud
           command: |
+            rm -f dependencies.lock dependencies.es3c28p.lock sdkconfig
             cp sdkconfig.es3c28p.defaults sdkconfig.defaults
-            cp dependencies.es3c28p.lock dependencies.lock
             idf.py set-target esp32s3
             idf.py build
-            esptool.py --chip esp32s3 merge_bin -o build/waze_xadas_s3_factory.bin --flash_mode dio --flash_size 16MB 0x0 build/bootloader/bootloader.bin 0x8000 build/partition_table/partition-table.bin 0x10000 build/waze-hud.bin
+            APP_BIN=$(find build -maxdepth 1 -name "*.bin" ! -name "*factory*" | head -n 1)
+            esptool.py --chip esp32s3 merge_bin -o build/waze_xadas_s3_factory.bin --flash_mode dio --flash_size 16MB 0x0 build/bootloader/bootloader.bin 0x8000 build/partition_table/partition-table.bin 0x10000 "$APP_BIN"
 
       - name: Upload Merged BIN
         uses: actions/upload-artifact@v4
